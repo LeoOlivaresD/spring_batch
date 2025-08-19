@@ -16,7 +16,7 @@ public class Cuentas_Anuales {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @Column(name = "cuenta_id")
     private Long cuentaId;
     private LocalDate fecha;
     private String transaccion;
