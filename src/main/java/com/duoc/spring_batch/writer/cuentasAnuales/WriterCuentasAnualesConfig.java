@@ -1,4 +1,4 @@
-package com.duoc.spring_batch.writer;
+package com.duoc.spring_batch.writer.cuentasAnuales;
 import org.springframework.batch.item.database.JpaItemWriter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

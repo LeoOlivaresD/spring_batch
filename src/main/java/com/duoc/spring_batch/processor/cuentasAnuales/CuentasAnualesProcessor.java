@@ -1,6 +1,8 @@
-package com.duoc.spring_batch.processor;
+package com.duoc.spring_batch.processor.cuentasAnuales;
 
 import com.duoc.spring_batch.model.Cuentas_Anuales;
+import com.duoc.spring_batch.processor.BaseProcessor;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 

@@ -1,4 +1,4 @@
-package com.duoc.spring_batch.reader;
+package com.duoc.spring_batch.reader.cuentasAnuales;
 
 import com.duoc.spring_batch.model.Cuentas_Anuales;
 import org.springframework.batch.item.file.mapping.FieldSetMapper;

@@ -6,30 +6,39 @@ import org.springframework.batch.core.job.builder.JobBuilder;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.batch.core.repository.JobRepository;
 import org.springframework.batch.core.step.builder.StepBuilder;
-import org.springframework.batch.item.ItemProcessor;
 import org.springframework.batch.item.ItemReader;
 import org.springframework.batch.item.ItemWriter;
+import org.springframework.batch.item.database.JpaItemWriter;
+import org.springframework.batch.item.file.FlatFileItemReader;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
-import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.orm.jpa.JpaTransactionManager;
 
+import com.duoc.spring_batch.job.JobConfigFactory;
 import com.duoc.spring_batch.model.Cuentas_Anuales;
-import com.duoc.spring_batch.reader.ReaderCuentasAnualesConfig;
-import com.duoc.spring_batch.writer.WriterCuentasAnualesConfig;
+import com.duoc.spring_batch.model.Interes;
+import com.duoc.spring_batch.model.Transaccion;
+import com.duoc.spring_batch.processor.interes.InteresProcessor;
+import com.duoc.spring_batch.processor.transaction.TransaccionProcessor;
+import com.duoc.spring_batch.reader.cuentasAnuales.ReaderCuentasAnualesConfig;
+import com.duoc.spring_batch.reader.intereses.ReaderInteresConfig;
+import com.duoc.spring_batch.reader.transacciones.ReaderTransaccionConfig;
+import com.duoc.spring_batch.writer.cuentasAnuales.WriterCuentasAnualesConfig;
+import com.duoc.spring_batch.writer.interes.WriterInteresConfig;
+import com.duoc.spring_batch.writer.transaction.WriterTransaccionConfig;
 
 import jakarta.persistence.EntityManagerFactory;
-
-import javax.sql.DataSource;
-import org.springframework.context.annotation.Bean;
-import org.springframework.jdbc.support.JdbcTransactionManager;
 
 
 
 @SpringBootApplication
-@Import({ReaderCuentasAnualesConfig.class,WriterCuentasAnualesConfig.class})
+@Import({ReaderCuentasAnualesConfig.class,WriterCuentasAnualesConfig.class,ReaderInteresConfig.class,
+    WriterInteresConfig.class,
+    ReaderTransaccionConfig.class,
+    WriterTransaccionConfig.class
+})
 public class SpringBatchApplication {
 	
 	public SpringBatchApplication(){
@@ -61,6 +70,37 @@ public class SpringBatchApplication {
             .start(step)
             .build();
 	}
+
+	@Bean
+	public Job interesJob(JobRepository jobRepository,
+						FlatFileItemReader<Interes> interesReader,
+						JpaItemWriter<Interes> interesWriter,
+						JpaTransactionManager transactionManager) {
+		return JobConfigFactory.buildJob(
+			"interesJob",
+			jobRepository,
+			interesReader,
+			new InteresProcessor(),
+			interesWriter,
+			transactionManager
+		);
+	}
+
+	@Bean
+	public Job transaccionJob(JobRepository jobRepository,
+							FlatFileItemReader<Transaccion> transaccionReader,
+							JpaItemWriter<Transaccion> transaccionWriter,
+							JpaTransactionManager transactionManager) {
+		return JobConfigFactory.buildJob(
+			"transaccionJob",
+			jobRepository,
+			transaccionReader,
+			new TransaccionProcessor(),
+			transaccionWriter,
+			transactionManager
+		);
+	}
+
 
 
    public static void main(String[] args) {
